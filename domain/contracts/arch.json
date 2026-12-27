@@ -1,0 +1,9 @@
+{
+  "statusField": "ARCH_STATUS",
+  "statuses": ["LOCKED", "NEEDS_INPUT"],
+  "deferred": ["NEEDS_INPUT"],
+  "artifactGroups": [
+    ["docs/specs/**"],
+    [".gstack/swarm-ownership.json", ".gstack-swarm/ownership.json"]
+  ]
+}

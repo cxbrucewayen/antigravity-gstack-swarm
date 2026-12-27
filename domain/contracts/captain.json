@@ -1,0 +1,8 @@
+{
+  "statusField": "CAPTAIN_STATUS",
+  "statuses": ["DISPATCHED", "GOAL_ACHIEVED", "ESCALATED"],
+  "deferred": ["ESCALATED"],
+  "artifactGroups": [
+    ["CREW.md", "DIGEST.md", "work/goal/GOAL.md"]
+  ]
+}

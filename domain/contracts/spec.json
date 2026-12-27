@@ -1,0 +1,8 @@
+{
+  "statusField": "SPEC_STATUS",
+  "statuses": ["READY", "NEEDS_INPUT"],
+  "deferred": ["NEEDS_INPUT"],
+  "artifactGroups": [
+    ["docs/specs/**"]
+  ]
+}

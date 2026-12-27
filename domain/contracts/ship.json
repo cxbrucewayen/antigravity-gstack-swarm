@@ -1,0 +1,8 @@
+{
+  "statusField": "SHIP_STATUS",
+  "statuses": ["PR_READY", "DEPLOYED", "BLOCKED"],
+  "deferred": ["BLOCKED"],
+  "artifactGroups": [
+    [".gstack/**", "CHANGELOG.md", "VERSION", "README.md", "docs/**"]
+  ]
+}

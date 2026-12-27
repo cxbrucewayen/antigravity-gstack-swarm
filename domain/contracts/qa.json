@@ -1,0 +1,7 @@
+{
+  "statusField": "QA_VERDICT",
+  "statuses": ["PASS", "FAIL"],
+  "artifactGroups": [
+    [".gstack/qa-matrix.json", "docs/qa/**"]
+  ]
+}

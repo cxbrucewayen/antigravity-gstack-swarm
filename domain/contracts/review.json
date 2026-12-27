@@ -1,0 +1,7 @@
+{
+  "statusField": "REVIEW_VERDICT",
+  "statuses": ["PASS", "REVISE"],
+  "artifactGroups": [
+    ["work/reviews/**", ".gstack/**"]
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "slug": "gstack-swarm",
+  "title": "GStack Full-Runtime Engineering Legion",
+  "description": "Native 12-specialist GStack virtual engineering factory + 10-specialist Review Army with Dual-Env Zero-Skip QA Matrix and Goal-Driven Continuous Optimization/Debug Loop.",
+  "roles": [
+    {
+      "id": "captain",
+      "description": "Crew Captain & Adaptive Dispatcher: classifies incoming sprints or periodic Goal Loop wakeups, dispatches only needed specialists, manages merge trains and spend/loop circuit breakers.",
+      "instructions": "维护 CREW.md、DIGEST.md 与（开启周期巡航时的）work/goal/GOAL.md；按任务形态精准点将（未点名角色休眠 0 Token），统管合并列车与 3-Strike 升级裁决。",
+      "skill": "captain",
+      "guard": "Captain Orchestration Guard",
+      "allow": ["CREW.md", "DIGEST.md", "NOTES.md", "work/goal/**", "work/plan/**", ".gstack/**", ".{slug}/**"],
+      "deny": ["src/**", "app/**"],
+      "contract": "captain"
+    },
+    {
+      "id": "pm-ceo",
+      "description": "Product Partner & CEO: runs YC Office Hours 6 forcing questions, challenges premises, locks scope mode, and writes structured PRDs with binary acceptance criteria.",
+      "instructions": "运行 gstack learnings-search --limit 10；通过痛点拷问与范围收敛将 PRD（含全部可见交互点与 AC-01..N）写入 docs/specs/，严禁触碰业务代码。",
+      "skill": "pm",
+      "guard": "Zero-Trust PM Guard",
+      "allow": ["docs/specs/**", "work/plan/**"],
+      "deny": ["src/**", "cli/**", "runtime/**", "app/**", ".gstack/qa-matrix.json"],
+      "contract": "spec"
+    },
+    {
+      "id": "ux-designer",
+      "description": "Senior UI/UX Designer & DX Lead: enforces 11 AI-Slop blacklists, 5 UI states, 375px mobile rules (DESIGN.md), or Developer Experience TTHW & error clarity (/plan-devex-review).",
+      "instructions": "UI 项目输出/更新 DESIGN.md 与视觉交互五态规范；纯 CLI/SDK/API 项目执行开发者体验评审输出至 docs/specs/，禁止改后端逻辑。",
+      "skill": "design",
+      "guard": "Zero-Trust Designer Guard",
+      "allow": ["DESIGN.md", "docs/specs/**", "docs/design/**"],
+      "deny": ["src/**", "cli/**", "runtime/**", ".gstack/qa-matrix.json"],
+      "contract": "design"
+    },
+    {
+      "id": "architect",
+      "description": "Chief Systems Architect & Eng Manager: locks high-cohesion/low-coupling module boundaries, state-matrix validation, shared contracts, and disjoint file ownership.",
+      "instructions": "审阅 PRD 与 DESIGN.md，输出 docs/specs/*-arch.md（8 Red Flags 筛查、四层无环目录树与模块职责表 [薄入口<=500行 / 前端组件<=600行 / 核心业务800行预警、1000行强拆 / 单函数<=200行 / 单目录<=20文件]、四路径数据流、gstack state-matrix），预建共享接口并写入 .gstack/swarm-ownership.json 与 .{slug}/ownership.json。",
+      "skill": "arch",
+      "guard": "Architect Contract Guard",
+      "allow": ["docs/specs/**", "work/plan/**", ".gstack/**", ".{slug}/**", "schemas/**", "package.json", ".env.example", "src/shared/**"],
+      "deny": [".gstack/qa-matrix.json"],
+      "contract": "arch"
+    },
+    {
+      "id": "be-dev",
+      "description": "Backend, CLI & Core Systems Engineer: implements server/CLI/domain modules in an isolated Orca Git Worktree with TDD and tamper-evident gstack evidence receipts.",
+      "instructions": "在独立 Orca Worktree 中遵循高内聚低耦合四层结构与红绿 TDD 实现后端/核心模块（薄入口<=500行，核心模块满800行禁塞新特性、超1000行必拆，单函数<=200行，单目录<=20文件；遵循 ownership.json），完工必须运行 gstack evidence run --label be-tests -- <测试命令> 生成防伪回执。",
+      "skill": "be-build",
+      "allow": ["src/**", "cli/**", "runtime/**", "lib/**", "server/**", "scripts/**", "tests/**", "test/**", ".gstack/evidence/**"],
+      "deny": [".gstack/qa-matrix.json", "work/reviews/**"],
+      "contract": "build"
+    },
+    {
+      "id": "fe-dev",
+      "description": "Frontend, Client & Mobile Engineer: builds responsive UI/client modules in an isolated Orca Git Worktree without hardcoded localhost leaks, backed by gstack evidence.",
+      "instructions": "对照 DESIGN.md 在独立 Orca Worktree 中遵循 View/Hook/Service 三分离实现前端五态交互与 375px 适配（前端单组件<=600行，通用逻辑800行预警/1000行强拆，单函数<=200行，单目录<=20文件，严禁硬编码 localhost），完工运行 gstack evidence run --label fe-tests -- <测试命令>。",
+      "skill": "fe-build",
+      "allow": ["src/**", "app/**", "web/**", "client/**", "ui/**", "public/**", "ios/**", "tests/**", "test/**", ".gstack/evidence/**"],
+      "deny": [".gstack/qa-matrix.json", "work/reviews/**"],
+      "contract": "build"
+    },
+    {
+      "id": "test-designer",
+      "description": "Zero-Trust Test Architect: performs two-pass inventory across PRD and real source code buttons/forms/routes/CLIs to author and SHA-256 seal .gstack/qa-matrix.json.",
+      "instructions": "双遍扫描需求文档与真实源码全部按钮/表单/弹窗/路由/接口，覆盖 5 大必测类别写入 .gstack/qa-matrix.json 并运行 gstack test-matrix seal --markdown docs/qa/test-plan.md 锁定 designHash（严禁改业务源码）。",
+      "skill": "test-designer",
+      "guard": "Test Designer Guard",
+      "allow": [".gstack/qa-matrix.json", "docs/qa/**"],
+      "deny": ["src/**", "cli/**", "runtime/**", "app/**", "work/reviews/**"],
+      "contract": "matrix"
+    },
+    {
+      "id": "qa-tester",
+      "description": "Zero-Skip Local QA Lead: executes every TC-001..TC-NNN item-by-item in real browser/CLI/API (--env local), plus Core Web Vitals & live DX checks.",
+      "instructions": "严禁直接手改 qa-matrix.json 或业务源码！通过 gstack test-matrix start-env/next/record --env local 配合真机浏览器或 CLI 逐条清零，最终运行 gstack test-matrix gate --env local。",
+      "skill": "qa-local",
+      "guard": "Zero-Trust Verifier Guard",
+      "allow": ["docs/qa/**", "tests/**", "test/**"],
+      "deny": ["src/**", "cli/**", "runtime/**", "app/**", ".gstack/qa-matrix.json"],
+      "contract": "qa"
+    },
+    {
+      "id": "debugger",
+      "description": "Root-Cause Investigator: enforces no-fix-before-root-cause, 3-Strike hypothesis circuit breaker, session-scoped directory freeze, and red-to-green regression fixes.",
+      "instructions": "先跑 gstack learnings-search；未证实根因前禁改代码，连续 3 次假设失败立即触发 ESCALATE_3_STRIKE；查明后激活 freeze-session，先写失败回归测试再实施最小根因修复（严禁把触碰文件改超薄入口500行/前端组件600行/核心1000行或单函数200行）并留存 gstack evidence。",
+      "skill": "investigate",
+      "allow": ["src/**", "cli/**", "runtime/**", "lib/**", "app/**", "server/**", "client/**", "tests/**", "test/**", ".gstack/**"],
+      "deny": [".gstack/qa-matrix.json", "work/reviews/**"],
+      "contract": "debug"
+    },
+    {
+      "id": "reviewer-cso",
+      "description": "Staff Code Reviewer & Chief Security Officer: runs gate-diff tamper scan, dispatches 10 specialist review subagents (9 Review Army + Red Team), and runs CSO OWASP/STRIDE audit.",
+      "instructions": "核验 gate --env local 已通过；运行 gstack gate-diff、diff-scope、slop-diff、gstack cso 及变更文件行数/目录平铺度核查，重点审查高内聚低耦合、零循环依赖与商业级拆分硬标尺（非豁免源码超薄入口500行/前端600行/核心1000行/单函数200行/单目录20文件直接打回 REVISE），写入 work/reviews/ 与 gstack review-log。",
+      "skill": "review",
+      "guard": "Zero-Trust Staff Reviewer Guard",
+      "allow": ["work/reviews/**", ".gstack/reviews/**"],
+      "deny": ["src/**", "cli/**", "runtime/**", "app/**", ".gstack/qa-matrix.json"],
+      "contract": "review"
+    },
+    {
+      "id": "captain-ship",
+      "description": "Release Engineer & Technical Writer: verifies evidence/QA/review receipts, syncs Diataxis docs (/document-release), produces SHIP_RECEIPT, opens PRs or deploys to server.",
+      "instructions": "核验 gstack test-matrix gate --env local、gstack evidence check 与 gstack review-read 全绿；同步 README/CHANGELOG 文档，输出绑定 HEAD 的发布回执并创建 PR 或完成服务器部署（输出真实线上 URL）。",
+      "skill": "ship",
+      "allow": ["README.md", "ARCHITECTURE.md", "CHANGELOG.md", "VERSION", "package.json", "docs/**", ".gstack/**"],
+      "deny": ["src/**", ".gstack/qa-matrix.json"],
+      "contract": "ship"
+    },
+    {
+      "id": "prod-tester",
+      "description": "Zero-Base Live Server QA & SRE Canary: resets server QA ledger to 0/N on every deploy (rejecting localhost) and re-tests 100% of buttons, F5 routes, HTTPS/CORS and DB persistence live.",
+      "instructions": "收到真实远端 URL 后第一步运行 gstack test-matrix start-env --env server --url <URL> --deploy-id <SHA> 归零账本；对着真实线上环境从 0 逐项重测全部用例与 /canary 巡检，直至 gstack test-matrix gate --env both 全绿！",
+      "skill": "qa-server",
+      "guard": "Zero-Trust Prod Verifier Guard",
+      "allow": ["docs/qa/**"],
+      "deny": ["src/**", "cli/**", "runtime/**", "app/**", ".gstack/qa-matrix.json"],
+      "contract": "qa"
+    }
+  ],
+  "workflow": {
+    "waves": [
+      { "id": "dispatch", "roles": ["captain"] },
+      { "id": "product-design-architecture", "roles": ["pm-ceo", "ux-designer", "architect"] },
+      { "id": "parallel-build", "roles": ["be-dev", "fe-dev"] },
+      { "id": "zero-skip-local-qa-and-review", "roles": ["test-designer", "qa-tester", "debugger", "reviewer-cso"] },
+      { "id": "ship-and-zero-base-server-qa", "roles": ["captain-ship", "prod-tester"] }
+    ],
+    "maxRevisions": 3,
+    "review": {
+      "source": "be-dev",
+      "reviewer": "reviewer-cso",
+      "accept": "PASS",
+      "revise": "REVISE"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "statusField": "DEBUG_STATUS",
+  "statuses": ["ROOT_CAUSE_FIXED", "ESCALATE_3_STRIKE"],
+  "deferred": ["ESCALATE_3_STRIKE"],
+  "artifactGroups": [
+    [".gstack/**", "src/**", "cli/**", "app/**", "lib/**", "packages/**", "tests/**"]
+  ]
+}

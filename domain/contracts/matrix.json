@@ -1,0 +1,8 @@
+{
+  "statusField": "MATRIX_STATUS",
+  "statuses": ["SEALED"],
+  "requiredText": ["qa-matrix.json"],
+  "artifactGroups": [
+    [".gstack/qa-matrix.json"]
+  ]
+}

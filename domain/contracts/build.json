@@ -1,0 +1,9 @@
+{
+  "statusField": "BUILD_STATUS",
+  "statuses": ["EVIDENCE_READY", "BLOCKED"],
+  "deferred": ["BLOCKED"],
+  "requiredText": ["evidence"],
+  "artifactGroups": [
+    [".gstack/**", "src/**", "cli/**", "app/**", "lib/**", "packages/**", "tests/**"]
+  ]
+}

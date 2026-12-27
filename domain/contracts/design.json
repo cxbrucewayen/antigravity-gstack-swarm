@@ -1,0 +1,7 @@
+{
+  "statusField": "DESIGN_STATUS",
+  "statuses": ["READY", "DX_READY"],
+  "artifactGroups": [
+    ["DESIGN.md", "docs/specs/**"]
+  ]
+}
