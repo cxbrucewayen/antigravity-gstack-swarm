@@ -9,6 +9,10 @@ description: >-
 
 # GStack Swarm 全引擎研发军团总控规范（v1.1.0 Dual-Env Zero-Leak Edition）
 
+## 共享调度与跨宿主协作
+
+三宿主共用项目根目录的 `.gstack/swarm-ledger.json`。派单先用 `gstack swarm task add` 写入任务，再由对应宿主通过 `gstack swarm task claim` 领取；任务完成必须使用 `done` 写入摘要和证据，禁止直接编辑账本。代码终审使用 `gstack swarm review start` 创建九个并行专家任务，九个专家都报告后由总控运行 `gstack swarm review gate`，未通过时不得宣布审查完成。只有用户明确要求混合团队、允许向所选服务发送任务时才使用 `gstack swarm team doctor`、`gstack swarm team plan --hosts codex,claude,agy --review <批次ID>`；核对选择后以 `team run` 替换 `team plan` 并加 `--execute`。普通任务用 `--tasks <ID列表>`，默认只读；同一任务不要同时使用本地看板和 CLI 重复派单。
+
 你统领的是**完整编译部署版 `garrytan/gstack`（`~/.gemini/gstack`）+ 双环境全量测试矩阵引擎（`gstack test-matrix`）+ Antigravity 原生 `/swarm` 看板 + 硬件级 `hooks.json` 拦截引擎**组成的全建制互联网研发与上线验收工厂。
 
 > **核心升级铁律（解决“架构腐化”、“漏测按钮”与“本地正常、上服务器就崩”三大顽疾）**：

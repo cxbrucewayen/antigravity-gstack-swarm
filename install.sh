@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-command macOS & Linux installer for Antigravity GStack Swarm (Full Runtime Edition).
+# macOS & Linux installer for Antigravity, Codex CLI and Claude Code.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -7,8 +7,24 @@ GSTACK_REPO_URL="${GSTACK_REPO_URL:-https://github.com/garrytan/gstack.git}"
 GSTACK_DEST="${GSTACK_ROOT:-$HOME/.gemini/gstack}"
 PLUGIN_DEST="$HOME/.gemini/config/plugins/gstack-swarm"
 
-echo "==> [1/6] Checking prerequisites (Node.js >= 20, git, jq, Bun)..."
 command -v node >/dev/null 2>&1 || { echo "Error: Node.js (>= 20) is required." >&2; exit 1; }
+HOST_TOOL="$REPO_ROOT/scripts/hosts.mjs"
+for arg in "$@"; do
+  if [ "$arg" = --dry-run ]; then
+    exec node "$HOST_TOOL" plan "$@"
+  fi
+done
+PLAN="$(node "$HOST_TOOL" plan "$@")"
+SELECTED="${PLAN#*:}"
+if [[ "$PLAN" == reuse:* ]]; then
+  echo "Reusing $GSTACK_DEST; preserving Antigravity and existing launchers."
+  NATIVE="$(printf '%s\n' "$SELECTED" | tr ',' '\n' | grep -v '^agy$' | paste -sd, -)"
+  exec node "$HOST_TOOL" deploy --hosts "$NATIVE"
+fi
+[[ "$PLAN" == bootstrap:* ]] || { echo 'Invalid installation plan.' >&2; exit 1; }
+
+echo "==> [1/6] Checking prerequisites (Node.js >= 20, git, jq, Bun)..."
+node "$REPO_ROOT/scripts/stage-runtime.mjs" check "$GSTACK_DEST" "$PLUGIN_DEST"
 command -v git >/dev/null 2>&1 || { echo "Error: git is required." >&2; exit 1; }
 
 if ! command -v bun >/dev/null 2>&1; then
@@ -22,65 +38,46 @@ mkdir -p "$(dirname "$GSTACK_DEST")"
 if [ -d "$GSTACK_DEST/.git" ]; then
   git -C "$GSTACK_DEST" pull --ff-only
 else
-  rm -rf "$GSTACK_DEST"
   git clone --depth 1 "$GSTACK_REPO_URL" "$GSTACK_DEST"
 fi
 
 echo "==> [3/6] Injecting Antigravity Full-Tier Host & Zero-Trust Swarm Lock Engine..."
-cp -f "$REPO_ROOT/runtime/hosts/agy.ts" "$GSTACK_DEST/hosts/agy.ts"
-cp -f "$REPO_ROOT/runtime/bin/gstack-swarm-lock.mjs" "$GSTACK_DEST/bin/gstack-swarm-lock.mjs"
-cp -f "$REPO_ROOT/runtime/bin/gstack-test-matrix.mjs" "$GSTACK_DEST/bin/gstack-test-matrix.mjs"
-cp -f "$REPO_ROOT/runtime/bin/gstack-dispatch.mjs" "$GSTACK_DEST/bin/gstack-dispatch.mjs"
-chmod +x "$GSTACK_DEST/bin/gstack-swarm-lock.mjs" "$GSTACK_DEST/bin/gstack-test-matrix.mjs" "$GSTACK_DEST/bin/gstack-dispatch.mjs"
+if [[ ",$SELECTED," == *,agy,* ]]; then
+  node "$REPO_ROOT/scripts/stage-runtime.mjs" generator "$GSTACK_DEST" "$PLUGIN_DEST"
+else
+  node "$REPO_ROOT/scripts/stage-runtime.mjs" copy "$GSTACK_DEST" "$PLUGIN_DEST"
+  chmod +x "$GSTACK_DEST/bin/gstack-swarm-lock.mjs" "$GSTACK_DEST/bin/gstack-test-matrix.mjs" "$GSTACK_DEST/bin/gstack-dispatch.mjs"
+fi
 
 mkdir -p "$HOME/.local/bin"
-cat > "$HOME/.local/bin/gstack" <<'EOF'
+if [ ! -e "$HOME/.local/bin/gstack" ] && [ ! -L "$HOME/.local/bin/gstack" ]; then
+  cat > "$HOME/.local/bin/gstack" <<'EOF'
 #!/usr/bin/env bash
 exec node "${GSTACK_ROOT:-$HOME/.gemini/gstack}/bin/gstack-dispatch.mjs" "$@"
 EOF
-chmod +x "$HOME/.local/bin/gstack"
+  chmod +x "$HOME/.local/bin/gstack"
+fi
 
 echo "==> [4/6] Installing dependencies & compiling native binaries + 64 upstream skills..."
 (
   cd "$GSTACK_DEST"
   bun install
-  echo "agy" > .gstack-installed-hosts
+  if [ ! -f .gstack-installed-hosts ]; then
+    printf '%s\n' "$SELECTED" | tr ',' '\n' > .gstack-installed-hosts
+  fi
   bash scripts/build.sh
   bun run build:diagram-render
-  bun --no-env-file --config=/dev/null scripts/gen-skill-docs.ts --host agy
+  if [[ ",$SELECTED," == *,agy,* ]]; then
+    bun --no-env-file --config=/dev/null scripts/gen-skill-docs.ts --host agy
+  fi
   if [ "${SKIP_BROWSER_DOWNLOAD:-0}" != "1" ]; then
     npx playwright install chromium
   fi
 )
 
-echo "==> [5/6] Deploying global Antigravity plugin to $PLUGIN_DEST..."
-rm -rf "$PLUGIN_DEST"
-mkdir -p "$(dirname "$PLUGIN_DEST")"
-cp -R "$REPO_ROOT/plugin" "$PLUGIN_DEST"
-
-for skill_dir in "$GSTACK_DEST"/.agy/skills/*; do
-  [ -d "$skill_dir" ] || continue
-  skill_name="$(basename "$skill_dir")"
-  dst="$PLUGIN_DEST/skills/$skill_name"
-  rm -rf "$dst"
-  cp -R "$skill_dir" "$dst"
-
-  base_name="${skill_name#gstack-}"
-  src_skill="$GSTACK_DEST/$base_name"
-  if [ -d "$src_skill" ]; then
-    for sub in references templates specialists sections; do
-      if [ -d "$src_skill/$sub" ]; then
-        mkdir -p "$dst/$sub"
-        for f in "$src_skill/$sub"/*; do
-          [ -f "$f" ] || continue
-          case "$f" in *.tmpl) continue ;; esac
-          [ -f "$dst/$sub/$(basename "$f")" ] || cp "$f" "$dst/$sub/"
-        done
-      fi
-    done
-  fi
-  printf 'gstack-swarm' > "$dst/.gstack-owned"
-done
+echo "==> [5/6] Publishing managed packages..."
+node "$HOST_TOOL" deploy --hosts "$SELECTED"
+if [[ ",$SELECTED," != *,agy,* ]]; then exit 0; fi
 
 (
   cd "$GSTACK_DEST"
@@ -94,5 +91,5 @@ done
 
 echo "==> [6/6] Running verification tests & gstack doctor..."
 (cd "$REPO_ROOT" && node --test tests/*.test.mjs)
-"$HOME/.local/bin/gstack" doctor
+node "$GSTACK_DEST/bin/gstack-dispatch.mjs" doctor
 echo "SUCCESS! Antigravity GStack Swarm is installed and active (ensure ~/.local/bin is on your PATH)."

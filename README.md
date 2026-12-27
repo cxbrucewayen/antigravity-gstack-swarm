@@ -1,5 +1,9 @@
 # Antigravity GStack Swarm (`antigravity-gstack-swarm`)
 
+> **三个宿主共用一份项目账本**：Antigravity 用 `/swarm`，Codex CLI 用 `$gstack-swarm`，Claude Code 用 `/gstack-swarm`。保留原生技能、角色与生命周期 Hook。混合团队先用 `gstack swarm team doctor` 探测，再用 `team plan` 预览；只有显式执行 `team run … --execute` 才启动 CLI 工作进程。
+>
+> [混合团队与九专家联审](./docs/phase-6.md) · [升级、卸载、回滚](./docs/phase-5.md) · [调度与账本](./docs/phase-4.md) · [Hook](./docs/phase-3.md) · [三端安装](./docs/phase-2.md) · [共享内核](./docs/phase-1.md)
+
 > **Full-Runtime Port of [Garry Tan's `gstack`](https://github.com/garrytan/gstack) + Dual-Environment Exhaustive QA Matrix & Zero-Trust Multi-Agent `/swarm` Engine for Google Antigravity 2.0 (`v1.1.0`)**
 >
 > 将 Y Combinator 总裁 Garry Tan 开源的 [`garrytan/gstack`](https://github.com/garrytan/gstack) 全部底层能力（**68 个专业技能、170+ CLI 防伪账本与扫描器、5 大原生编译二进制、9 专家并行审查团**）深度移植至 **Google Antigravity 2.0 IDE**，并独创 **「测设分离（测试设计师 + 全量测试执行师）+ 本地与线上服务器双环境从 0 逐项清零门禁（`gstack test-matrix`）」**，彻底根治 AI 开发中“漏测按钮”与“本地正常、部署上服务器就崩”的返工顽疾。
@@ -103,6 +107,20 @@ gstack doctor                                              # Full installation h
 ---
 
 ## Quick Start / 一键安装或升级
+
+**已装 Antigravity，想加上两个 CLI？** 在本仓库执行以下命令。第一行只预览，第二行安装。已有增强版运行时会保留，两个 CLI 需自行安装并完成登录。
+
+```powershell
+.\install.ps1 -Hosts codex,claude -DryRun
+.\install.ps1 -Hosts codex,claude
+```
+
+```bash
+bash ./install.sh --hosts codex,claude --dry-run
+bash ./install.sh --hosts codex,claude
+```
+
+三个平台一起安装用 `agy,codex,claude`；`auto` 按 PATH 检测。安装后新开会话，例如 Codex 输入 `$gstack-test-designer 盘点当前项目`，Claude 输入 `/gstack-test-designer 盘点当前项目`。**不传参数仍只安装或升级 Antigravity**，沿用下列命令。
 
 ### Windows (PowerShell 7+ & Git for Windows)
 ```powershell
